@@ -1,5 +1,6 @@
 ---
 import PageViewBadge from './PageViewBadge.astro';
+import { gullMarkup } from '../utils/gull';
 import { siQq, siWechat } from 'simple-icons';
 import { SITE, UI, type Locale } from '../config';
 import { FRIEND_LINKS, FRIEND_PAGE_COPY, FRIEND_SELF_CARD } from '../data/friends';
@@ -106,21 +107,27 @@ const latestActivityAt = articles.reduce<Date | null>((latest, entry) => {
 const latestActivityLabel = latestActivityAt ? formatDate(latestActivityAt, locale) : '暂无更新';
 ---
 
-<section class="fo-banner">
+<section class="fo-banner" data-gull-locale={isEnglish ? 'en' : 'zh'}>
   <div class="fo-banner__image" aria-hidden="true"></div>
   <div class="fo-banner__dim" aria-hidden="true"></div>
   <div class="fo-banner__particles" aria-hidden="true">
     {Array.from({ length: 16 }).map((_, index) => <i style={`--a1-i:${index};--a1-x:${(index * 23 + 4) % 96}%;--a1-y:${(index * 31 + 8) % 76}%;--a1-duration:${4.5 + (index % 5) * 1.1}s;--a1-delay:${index * -.56}s`}></i>)}
   </div>
+  <div class="fo-gull-flock" aria-hidden="true">
+    {Array.from({ length: 9 }).map((_, index) => <div class="fo-gull-flock__bird" set:html={gullMarkup(`fo-gull-${index}`)}></div>)}
+  </div>
   <div class="fo-banner__text">
-    <div class="fo-banner__gull" aria-hidden="true">
-      <div class="fo-banner__gull-body">
-        <svg viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" focusable="false">
-          <path class="fo-banner__gull-wing fo-banner__gull-wing--left" d="M32 18Q19 1 3 14"></path>
-          <path class="fo-banner__gull-wing fo-banner__gull-wing--right" d="M32 18Q45 1 61 14"></path>
-        </svg>
-      </div>
+    <div class="fo-gull-dock">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div class="fo-gull-dock__bird">
+          <span aria-hidden="true" set:html={gullMarkup(`fo-dock-${index}`, true)}></span>
+          <button class="fo-gull-touch" type="button" data-gull-touch data-cursor-interactive disabled
+            aria-label={isEnglish ? `Play with gull ${index + 1}` : `逗逗第 ${index + 1} 只海鸥`}
+            title={isEnglish ? 'Click to give me a little surprise' : '点我一下，看看反应'}></button>
+        </div>
+      ))}
     </div>
+    <span class="fo-gull-perch-shadow" aria-hidden="true"></span>
     <h1>{copy.bannerTitle}</h1>
     <p
       class="fo-banner__typewriter"
@@ -132,6 +139,16 @@ const latestActivityLabel = latestActivityAt ? formatDate(latestActivityAt, loca
         {bannerLines.map((line) => <span class="fo-banner__typewriter-line">{line}</span>)}
       </span>
     </p>
+  </div>
+  <div class="fo-gull-effects" aria-hidden="true"></div>
+  <div class="fo-gull-controls" role="group" aria-label={isEnglish ? 'Play with the gulls' : '海鸥互动'}>
+    <button class="fo-gull-feed" type="button" data-gull-feed disabled>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 12-1-8 3-.5 1.3 8M10 11V2h3v10m1 0 2-8 3 1-2 9" stroke="#ffe4a2" stroke-width="2.5" stroke-linejoin="round"/><path d="m4 11 2 10h12l2-10Z" fill="#b1a7ef" stroke="#e7dcff" stroke-width="1.2"/><path d="m10 16 2 1.5 2-1.5" stroke="#fff" stroke-linecap="round"/></svg>
+      <span>{isEnglish ? 'Fries?' : '投喂薯条'}</span>
+      <span class="fo-gull-feed__count" data-gull-count aria-hidden="true">0</span>
+    </button>
+    <button class="fo-gull-replay" type="button" data-gull-replay aria-label={isEnglish ? 'Replay the gull arrival' : '重看海鸥入场'} title={isEnglish ? 'Replay the gull arrival' : '重看海鸥入场'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6" /></svg></button>
+    <p class="fo-gull-hint" data-gull-status role="status" aria-live="polite" aria-atomic="true">{isEnglish ? 'Landing… one moment!' : '正在找落脚点，稍等一下…'}</p>
   </div>
   <a class="fo-banner__down" href="#home-content" aria-label={isEnglish ? 'Scroll down' : '向下滚动'}>⌄</a>
   <div class="fo-waves" aria-hidden="true">
@@ -290,6 +307,10 @@ const latestActivityLabel = latestActivityAt ? formatDate(latestActivityAt, loca
 </div>
 
 <script>
+  import { initBannerGulls } from '../utils/gull-flight';
+  initBannerGulls();
+  document.addEventListener('astro:page-load', initBannerGulls);
+
   const pause = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
 
   const animateBannerTypewriter = async (element: HTMLElement) => {
@@ -390,55 +411,4 @@ const latestActivityLabel = latestActivityAt ? formatDate(latestActivityAt, loca
   };
   hydrateProfileContacts();
   document.addEventListener('astro:page-load', hydrateProfileContacts);
-</script>
-<script>
-  const positionBannerGull = () => {
-    const banner = document.querySelector<HTMLElement>('.fo-banner__text');
-    const gull = document.querySelector<HTMLElement>('.fo-banner__gull');
-    const heading = banner?.querySelector('h1');
-    if (!banner || !gull || !heading) return;
-
-    if (typeof CSS === 'undefined' || !CSS.supports?.('offset-path', 'path("M 0 0 L 1 1")')) {
-      gull.style.display = 'none';
-      return;
-    }
-
-    const bannerRect = banner.getBoundingClientRect();
-    const headingRect = heading.getBoundingClientRect();
-    const gullHeight = gull.offsetHeight;
-    let anchor: { left: number; top: number; width: number } = headingRect;
-
-    const label = heading.textContent ?? '';
-    const index = label.indexOf('小窝');
-    const textNode = heading.firstChild;
-    if (index >= 0 && textNode?.nodeType === Node.TEXT_NODE) {
-      const range = document.createRange();
-      range.setStart(textNode, index);
-      range.setEnd(textNode, Math.min(index + 2, textNode.textContent?.length ?? 0));
-      const rect = range.getBoundingClientRect();
-      if (rect.width > 0) anchor = rect;
-    }
-
-    const width = bannerRect.width;
-    const gap = window.innerWidth < 640 ? 10 : 18;
-    const headingTop = headingRect.top - bannerRect.top;
-
-    // offset-anchor: center，所以路径点就是海鸥中心
-    const endX = Math.round(anchor.left + anchor.width / 2 - bannerRect.left);
-    const endY = Math.round(anchor.top - bannerRect.top - gullHeight / 2 - gap);
-    const startX = Math.round(width + 90);
-    const startY = 20;
-    const c1x = Math.round(width * 0.74);
-    const c1y = Math.round(startY + 66);
-    const c2x = Math.round(endX + width * 0.17);
-    const c2y = Math.round(Math.min(endY + 44, headingTop - gullHeight / 2 - 6));
-
-    const nextPath = `path("M ${startX} ${startY} C ${c1x} ${c1y} ${c2x} ${c2y} ${endX} ${endY}")`;
-    if (gull.style.offsetPath !== nextPath) gull.style.offsetPath = nextPath;
-  };
-
-  positionBannerGull();
-  window.addEventListener('resize', positionBannerGull);
-  document.addEventListener('astro:page-load', positionBannerGull);
-  document.fonts?.ready.then(positionBannerGull).catch(() => { });
 </script>

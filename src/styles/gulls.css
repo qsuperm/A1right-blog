@@ -1,0 +1,35 @@
+/* Only the homepage gull scene changes. Original theme/layout/styles are preserved. */
+.fo-gull-flock, .fo-gull-dock { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.fo-gull-flock { z-index: 2; overflow: hidden; contain: layout paint; }
+.fo-gull-dock { z-index: 3; }
+.fo-gull-flock__bird, .fo-gull-dock__bird { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(10,22,38,.2)); }
+.fo-gull-flock__bird { width: 60px; }
+.fo-gull-dock__bird { width: 90px; }
+.fo-gull-dock__bird > span { display: block; width: 100%; }
+.fo-gull-flock__bird svg, .fo-gull-dock__bird svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fo-gull-touch { position: absolute; left: 20%; top: 34%; z-index: 4; width: 58%; height: 44%; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fo-gull-touch:disabled { pointer-events: none; }
+.fo-gull-touch:not(:disabled):hover { background: rgba(210, 198, 255, .08); box-shadow: 0 0 22px rgba(189, 174, 255, .2); }
+.fo-gull-dock__bird:has(.fo-gull-touch:not(:disabled)) { pointer-events: auto; }
+.fo-gull-controls { position: absolute; z-index: 6; right: 24px; top: 104px; display: flex; align-items: center; gap: 8px; }
+.fo-gull-feed { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 6px 10px 6px 7px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: rgba(255,255,255,.86); background: rgba(12,26,40,.2); backdrop-filter: blur(5px); font: 600 .72rem/1 var(--font-sans); cursor: pointer; transition: transform .2s ease, background .2s ease, border-color .2s ease; touch-action: manipulation; }
+.fo-gull-feed svg { width: 20px; height: 20px; }
+.fo-gull-feed:hover:not(:disabled) { border-color: rgba(255,228,162,.72); transform: translateY(-2px); background: rgba(54,52,91,.42); }
+.fo-gull-feed:disabled { opacity: .45; cursor: default; }
+.fo-gull-feed__count { min-width: 1.1em; color: #ffe4a2; }
+.fo-gull-hint { position: absolute; right: 0; top: 40px; width: max-content; max-width: 260px; margin: 0; color: rgba(255,255,255,.72); font: 500 .67rem/1.4 var(--font-sans); text-shadow: 0 2px 10px rgba(0,0,0,.42); pointer-events: none; }
+.fo-gull-effects { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.fo-gull-fry { position: absolute; z-index: 2; width: 32px; height: 8px; border: 1px solid rgba(255,249,194,.78); border-radius: 3px 5px 3px 5px; background: linear-gradient(180deg,#fff0ae 0%,#ffc44f 42%,#ee873d 100%); box-shadow: 0 1px 3px rgba(23,13,34,.36),inset 0 1px 1px rgba(255,255,255,.8); pointer-events: none; }
+.fo-gull-fry::after { content: '·  ·'; position: absolute; inset: -3px 0 0; color: rgba(255,255,226,.88); font: 700 8px/9px var(--font-sans); text-align: center; letter-spacing: 4px; }
+.fo-gull-pop { position: absolute; color: #ffe4a2; font-size: 1.5rem; font-weight: 800; text-shadow: 0 0 12px rgba(255,219,136,.72); animation: fo-gull-pop .9s ease-out forwards; }
+@keyframes fo-gull-pop { from { opacity: 1; transform: translate(-50%, 0) scale(.5) rotate(-12deg); } to { opacity: 0; transform: translate(-50%, -42px) scale(1.25) rotate(15deg); } }
+.fo-banner[data-gulls-state='flying'] :is(.fo-gull-flock__bird, .fo-gull-dock__bird) { will-change: transform, opacity; }
+.fo-gull-perch-shadow { position: absolute; z-index: 2; display: block; width: 22px; height: 3px; border-radius: 50%; background: rgba(15,21,29,.45); filter: blur(1.6px); opacity: 0; pointer-events: none; }
+.fo-gull-replay { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 8px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: rgba(255,255,255,.78); background: rgba(12,26,40,.16); backdrop-filter: blur(4px); opacity: .58; transition: background .2s ease, opacity .2s ease; cursor: pointer; touch-action: manipulation; }
+.fo-gull-replay svg { display: block; width: 18px; height: 18px; }
+.fo-gull-replay:hover, .fo-gull-replay:focus-visible { opacity: 1; background: rgba(12,26,40,.35); }
+.fo-gull-touch:focus-visible, .fo-gull-feed:focus-visible, .fo-gull-replay:focus-visible { outline: 2px solid #e1d7ff; outline-offset: 4px; }
+.fo-banner[data-gulls-state='perched'] .fo-gull-dock__bird [data-gull-head] { transition: transform .14s ease-out; }
+.fo-gull-dock__bird[data-gull-action] [data-gull-head] { transition: none; }
+@media (max-width: 640px) { .fo-gull-controls { right: 14px; top: 90px; gap: 6px; } .fo-gull-feed, .fo-gull-replay { min-height: 44px; } .fo-gull-replay { width: 44px; height: 44px; } .fo-gull-hint { top: 49px; max-width: 230px; font-size: .64rem; } }
+@media (prefers-reduced-motion: reduce) { .fo-gull-flock, .fo-gull-replay { display: none; } .fo-gull-pop { animation-duration: .01ms; } }

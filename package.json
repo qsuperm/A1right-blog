@@ -11,6 +11,7 @@
     "dev:cms": "concurrently -k \"pnpm dev\" \"pnpm cms:proxy\"",
     "setup:publish": "node ./scripts/open-publish-setup.mjs",
     "check": "astro check",
+    "test:gulls": "node scripts/test-gulls.mjs",
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
