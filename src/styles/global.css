@@ -3794,6 +3794,12 @@ body:has(.friends-shell) {
   .article-content :is(p, li, blockquote) {
     max-width: 92ch;
   }
+
+  .article-nav,
+  .article-comments {
+    max-width: 92ch;
+    margin-inline: auto;
+  }
 }
 
 .article-content p:has(> img),
